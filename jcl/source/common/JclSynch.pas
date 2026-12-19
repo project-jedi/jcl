@@ -1078,10 +1078,13 @@ begin
 end;
 
 constructor TJclMutex.Create(SecAttr: PSecurityAttributes; InitialOwner: Boolean; const Name: string);
+var
+  dwInitialOwner: DWORD;
 begin
   inherited Create;
   FName := Name;
-  FHandle := JclWin32.CreateMutex(SecAttr, InitialOwner, PChar(Name));
+  if InitialOwner then dwInitialOwner := 1 else dwInitialOwner := 0; // (see note in WinBase.int)
+  FHandle := JclWin32.CreateMutex(SecAttr, dwInitialOwner, PChar(Name));
   if FHandle = 0 then
     raise EJclMutexError.CreateRes(@RsSynchCreateMutex);
   FExisted := GetLastError = ERROR_ALREADY_EXISTS;
